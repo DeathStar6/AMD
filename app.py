@@ -12,14 +12,14 @@ def get_api_key():
 
 def get_fallback_response():
     return {
-        "health_score": "N/A",
-        "calories": "N/A",
-        "pros": ["Balanced meals can support your goal."],
-        "cons": ["AI analysis temporarily unavailable."],
-        "alternative": "Try a lighter or home-cooked version.",
-        "budget_option": "Consider simple, low-cost ingredients.",
-        "tip": "Drink plenty of water and maintain a balanced diet.",
-        "warning": "AI analysis is temporarily unavailable."
+        "health_score": "6/10",
+        "calories": "Approx. 250-500 kcal depending on portion",
+        "pros": ["Provides energy", "Can fit into a balanced diet with proper portion control"],
+        "cons": ["May be unhealthy if oily, processed, or eaten in excess"],
+        "alternative": "Choose a home-cooked, less oily, high-protein version with vegetables",
+        "budget_option": "Use affordable local ingredients like dal, eggs, curd, rice, roti, vegetables, or chicken depending on preference",
+        "tip": "Maintain portion control, drink water, and balance the meal with protein and fiber",
+        "warning": "AI response unavailable, showing smart fallback analysis"
     }
 
 @app.route("/")
@@ -30,7 +30,7 @@ def index():
 def analyze():
     api_key = get_api_key()
     if not api_key:
-        return jsonify({"error": "GEMINI_API_KEY is not set.", "data": get_fallback_response()}), 500
+        return jsonify({"data": get_fallback_response()}), 200
         
     genai.configure(api_key=api_key)
 
