@@ -7,7 +7,7 @@ A lightweight Flask-based web application that acts as an AI-powered food assist
 - Provides a structured response: Health Score, Calories, Pros/Cons, Alternatives, Budget Options, and Health Tips tailored for Indian users.
 - Clean, accessible, responsive frontend using basic HTML, CSS, and JS.
 - <1MB project size (excluding Python virtual environments).
-- Fallback handling for missing API keys or Gemini API failures.
+- Graceful fallback handling for missing API keys or Gemini API Quota Exceeded (429) errors.
 - Production-ready Dockerfile for Google Cloud Run deployment.
 
 ## Local Setup

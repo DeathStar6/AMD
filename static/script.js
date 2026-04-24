@@ -9,10 +9,12 @@ document.getElementById('food-form').addEventListener('submit', async function(e
     const submitBtn = document.getElementById('submit-btn');
     const loading = document.getElementById('loading');
     const errorMsg = document.getElementById('error-message');
+    const warningMsg = document.getElementById('warning-message');
     const resultSection = document.getElementById('result-section');
 
     // UI Reset
     errorMsg.classList.add('hidden');
+    warningMsg.classList.add('hidden');
     resultSection.classList.add('hidden');
     loading.classList.remove('hidden');
     submitBtn.disabled = true;
@@ -32,6 +34,10 @@ document.getElementById('food-form').addEventListener('submit', async function(e
         }
 
         if (jsonRes.data) {
+            if (jsonRes.data.warning) {
+                warningMsg.textContent = jsonRes.data.warning;
+                warningMsg.classList.remove('hidden');
+            }
             displayResults(jsonRes.data);
             resultSection.classList.remove('hidden');
         }

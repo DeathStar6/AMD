@@ -62,7 +62,7 @@ def analyze():
     """
 
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash', generation_config={"response_mime_type": "application/json"})
+        model = genai.GenerativeModel('gemini-1.5-flash-latest', generation_config={"response_mime_type": "application/json"})
         response = model.generate_content(prompt)
         text = response.text.strip()
         if text.startswith("```json"):
@@ -72,12 +72,17 @@ def analyze():
         result = json.loads(text.strip())
         return jsonify({"data": result})
     except Exception as e:
+        error_str = str(e).lower()
         print(f"Error calling Gemini: {e}")
-        try:
-            print(f"Raw Response: {response.text}")
-        except:
-            pass
-        return jsonify({"error": f"Failed to analyze food: {str(e)}", "data": get_fallback_response()}), 500
+        
+        fallback_data = get_fallback_response()
+        
+        if "429" in error_str or "quota" in error_str:
+            fallback_data["warning"] = "Our AI is currently experiencing high demand (Quota Exceeded). Showing generic health suggestions."
+        else:
+            fallback_data["warning"] = "AI analysis is temporarily unavailable. Showing generic health suggestions."
+            
+        return jsonify({"data": fallback_data}), 200
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))
