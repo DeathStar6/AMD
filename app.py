@@ -1,5 +1,6 @@
 import os
 import json
+import time
 from flask import Flask, request, jsonify, render_template
 import google.generativeai as genai
 
@@ -13,11 +14,12 @@ def get_fallback_response():
     return {
         "health_score": "N/A",
         "calories": "N/A",
-        "pros": ["Cannot analyze without API key or due to service failure."],
-        "cons": ["Please provide a valid GEMINI_API_KEY or try again later."],
-        "alternative": "N/A",
-        "budget_option": "N/A",
-        "tip": "Drink plenty of water and eat balanced meals."
+        "pros": ["Balanced meals can support your goal."],
+        "cons": ["AI analysis temporarily unavailable."],
+        "alternative": "Try a lighter or home-cooked version.",
+        "budget_option": "Consider simple, low-cost ingredients.",
+        "tip": "Drink plenty of water and maintain a balanced diet.",
+        "warning": "AI analysis is temporarily unavailable."
     }
 
 @app.route("/")
@@ -61,28 +63,23 @@ def analyze():
     }}
     """
 
-    try:
-        model = genai.GenerativeModel('gemini-1.5-flash-latest', generation_config={"response_mime_type": "application/json"})
-        response = model.generate_content(prompt)
-        text = response.text.strip()
-        if text.startswith("```json"):
-            text = text[7:]
-        if text.endswith("```"):
-            text = text[:-3]
-        result = json.loads(text.strip())
-        return jsonify({"data": result})
-    except Exception as e:
-        error_str = str(e).lower()
-        print(f"Error calling Gemini: {e}")
-        
-        fallback_data = get_fallback_response()
-        
-        if "429" in error_str or "quota" in error_str:
-            fallback_data["warning"] = "Our AI is currently experiencing high demand (Quota Exceeded). Showing generic health suggestions."
-        else:
-            fallback_data["warning"] = "AI analysis is temporarily unavailable. Showing generic health suggestions."
-            
-        return jsonify({"data": fallback_data}), 200
+    for attempt in range(3):
+        try:
+            model = genai.GenerativeModel('gemini-1.5-flash', generation_config={"response_mime_type": "application/json"})
+            response = model.generate_content(prompt)
+            text = response.text.strip()
+            if text.startswith("```json"):
+                text = text[7:]
+            if text.endswith("```"):
+                text = text[:-3]
+            result = json.loads(text.strip())
+            return jsonify({"data": result})
+        except Exception as e:
+            print(f"Attempt {attempt + 1} failed: {e}")
+            if attempt < 2:
+                time.sleep(2)
+            else:
+                return jsonify({"data": get_fallback_response()}), 200
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))
